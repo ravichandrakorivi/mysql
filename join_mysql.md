@@ -717,3 +717,40 @@ ON E.managerId = M.employeeId;
 | Sam      | Lara             |
 +----------+------------------+
 ```
+
+# Organizational Hierarchy
+
+```
+SET @id = 10;
+WITH RECURSIVE employees_cte AS (
+    -- Anchor: start from given employee
+    SELECT employeeId, employeeName, managerId
+    FROM employees_tbl
+    WHERE employeeId = @id
+
+    UNION ALL
+
+    -- Recursive: move up to manager
+    SELECT e.employeeId, e.employeeName, e.managerId
+    FROM employees_tbl e
+    JOIN employees_cte c
+    ON e.employeeId = c.managerId
+)
+
+SELECT 
+c.employeeName AS employee,
+m.employeeName AS manager
+FROM employees_cte c
+LEFT JOIN employees_tbl m
+ON c.managerId = m.employeeId;
+```
+
+```
++----------+---------+
+| employee | manager |
++----------+---------+
+| Sam      | Lara    |
+| Lara     | Ben     |
+| Ben      | NULL    |
++----------+---------+
+```
