@@ -755,3 +755,141 @@ ON c.managerId = m.employeeId;
 | Ben      | NULL    |
 +----------+---------+
 ```
+
+
+# Sequence Generation
+
+```
+USE joins_db;
+CREATE TABLE numbers (n INT);
+
+INSERT INTO numbers (n)
+VALUES (1),(2),(3),(4);
+
+SELECT * FROM numbers;
+```
+
+```
++------+
+| n    |
++------+
+|    1 |
+|    2 |
+|    3 |
+|    4 |
++------+
+```
+
+```
+SELECT n1.n, n2.n
+FROM 
+numbers n1
+JOIN 
+numbers n2
+ON n1.n = n2.n;
+```
+
+```
++------+------+
+| n    | n    |
++------+------+
+|    1 |    1 |
+|    2 |    2 |
+|    3 |    3 |
+|    4 |    4 |
++------+------+
+```
+
+```
+SELECT n1.n AS sequence, n2.n AS iterator
+FROM 
+numbers n1
+JOIN 
+numbers n2
+ON n1.n >= n2.n
+ORDER BY n1.n;
+```
+
+
+```
++----------+----------+
+| sequence | iterator |
++----------+----------+
+|        1 |        1 |
+|        2 |        1 |
+|        2 |        2 |
+|        3 |        1 |
+|        3 |        2 |
+|        3 |        3 |
+|        4 |        1 |
+|        4 |        2 |
+|        4 |        3 |
+|        4 |        4 |
++----------+----------+
+```
+
+
+```
+SELECT n1.n AS sequence
+FROM 
+numbers n1
+JOIN 
+numbers n2
+ON n1.n >= n2.n
+ORDER BY n1.n;
+```
+
+```
++----------+
+| sequence |
++----------+
+|        1 |
+|        2 |
+|        2 |
+|        3 |
+|        3 |
+|        3 |
+|        4 |
+|        4 |
+|        4 |
+|        4 |
++----------+
+```
+
+
+```
+INSERT INTO numbers (n)
+VALUES (5),(6),(7),(8), (9);
+```
+
+```
+DELIMITER //
+CREATE PROCEDURE generate_sequence(IN max_n INT)
+BEGIN
+    SELECT n1.n AS num
+    FROM numbers n1
+    JOIN numbers n2
+        ON n2.n <= n1.n
+    WHERE n1.n <= max_n
+    ORDER BY n1.n;
+END //
+
+DELIMITER ;
+```
+
+```
+CALL generate_sequence(3);
+```
+
+```
++------+
+| num  |
++------+
+|    1 |
+|    2 |
+|    2 |
+|    3 |
+|    3 |
+|    3 |
++------+
+```
