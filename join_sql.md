@@ -1,5 +1,13 @@
 # JOIN
 
+`UNION`, `UNION ALL`, and `JOIN` are all used to combine data in SQL, but they do so in fundamentally different ways: `JOIN` combines data horizontally into new columns, while `UNION` and `UNION ALL` combine data vertically into new rows.
+
+The core difference between `JOIN`, `LEFT JOIN`, and `RIGHT JOIN` lies in which table’s data is preserved when no match exists, with `JOIN` (INNER) returning only matched pairs, `LEFT JOIN` preserving all left-side rows, and `RIGHT JOIN` preserving all right-side rows, filling missing matches with NULL
+
+## Correct Order
+
+`FROM → JOIN → ON → WHERE`
+
 ## Create a Database
 ```
 CREATE DATABASE IF NOT EXISTS `joins_db`;
@@ -571,63 +579,6 @@ ON E.managerId = M.employeeId;
 +----------+---------+
 ```
 
-
-
-
-
-##### Wrong hierarchy
-```
-SELECT 
-E.employeeName AS employee, 
-M.employeeName AS manager
-FROM 
-employees E
-INNER JOIN 
-employees M
-ON E.managerID = M.employeeID;
-
-+----------+---------+
-| employee | manager |
-+----------+---------+
-| John     | Lara    |
-| Mark     | Ben     |
-| Steve    | Ben     |
-| Tom      | Steve   |
-| Lara     | Ben     |
-| Simon    | Mark    |
-| David    | Tom     |
-| Stacy    | Mark    |
-| Sam      | Lara    |
-+----------+---------+
-```
-
-##### Correct hirarchy
-```
-SELECT 
-E.employeeName AS employee, 
-M.employeeName AS manager
-FROM 
-employees E
-LEFT JOIN 
-employees M
-ON E.managerID = M.employeeID;
-
-+----------+---------+
-| employee | manager |
-+----------+---------+
-| John     | Lara    |
-| Mark     | Ben     |
-| Steve    | Ben     |
-| Tom      | Steve   |
-| Lara     | Ben     |
-| Simon    | Mark    |
-| David    | Tom     |
-| Ben      | NULL    |
-| Stacy    | Mark    |
-| Sam      | Lara    |
-+----------+---------+
-```
-
 ## IFNULL function
 
 ```
@@ -716,6 +667,56 @@ ON E.managerId = M.employeeId;
 | Stacy    | Mark             |
 | Sam      | Lara             |
 +----------+------------------+
+```
+
+# Highest Salary and Total Salary in Each Department
+
+```
+SELECT * FROM
+departments_tbl D
+INNER JOIN
+employees_tbl E
+ON 
+D.id = E.departmentId;
+```
+
+```
++----+----------------+----------+----------------+----+---------+--------+--------+--------------+
+| id | departmentName | location | departmentHead | id | name    | gender | salary | departmentId |
++----+----------------+----------+----------------+----+---------+--------+--------+--------------+
+|  1 | IT             | London   | Rick           |  1 | Tom     | Male   |   4000 |            1 |
+|  1 | IT             | London   | Rick           |  3 | John    | Male   |   3500 |            1 |
+|  1 | IT             | London   | Rick           |  6 | Ben     | Male   |   7000 |            1 |
+|  1 | IT             | London   | Rick           |  8 | Valarie | Female |   5500 |            1 |
+|  2 | Payroll        | Delhi    | Ron            |  4 | Sam     | Male   |   4500 |            2 |
+|  2 | Payroll        | Delhi    | Ron            |  5 | Todd    | Male   |   2800 |            2 |
+|  3 | HR             | New York | Christie       |  2 | Pam     | Female |   3000 |            3 |
+|  3 | HR             | New York | Christie       |  7 | Sara    | Female |   4800 |            3 |
++----+----------------+----------+----------------+----+---------+--------+--------+--------------+
+```
+
+```
+SELECT 
+D.departmentName AS dept_name,
+MAX(E.salary) AS highest_salary,
+COUNT(*) AS total_employees
+FROM
+departments_tbl D
+INNER JOIN
+employees_tbl E
+ON 
+D.id = E.departmentId
+GROUP BY D.id;
+```
+
+```
++-----------+----------------+-----------------+
+| dept_name | highest_salary | total_employees |
++-----------+----------------+-----------------+
+| IT        |           7000 |               4 |
+| Payroll   |           4500 |               2 |
+| HR        |           4800 |               2 |
++-----------+----------------+-----------------+
 ```
 
 # Organizational Hierarchy

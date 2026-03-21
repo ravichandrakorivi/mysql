@@ -259,12 +259,7 @@ Key points:
 # Important Topics
 
 
-
-
-
-
-
-
+```
 CREATE DATABASE IF NOT EXISTS `interviews`;
 
 USE `interviews`;
