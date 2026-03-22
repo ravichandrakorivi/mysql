@@ -1,5 +1,142 @@
 # Stored Procedures
 
+## nth Highest Salary
+
+```
+CREATE DATABASE `nth_highest_salary_db`;
+
+USE `nth_highest_salary_db`;
+
+CREATE TABLE `employees` (
+    `id` INT PRIMARY KEY,
+    `firstName` VARCHAR(50),
+    `lastName` VARCHAR(50),
+    `gender` VARCHAR(10),
+    `salary` INT
+);
+
+INSERT INTO `employees` (`id`, `firstName`, `lastName`, `gender`, `salary`) VALUES
+(1, 'Ben', 'Hoskins', 'Male', 70000),
+(2, 'Mark', 'Hastings', 'Male', 60000),
+(3, 'Steve', 'Pound', 'Male', 45000),
+(4, 'Ben', 'Hoskins', 'Male', 70000),
+(5, 'Philip', 'Hastings', 'Male', 45000),
+(6, 'Mary', 'Lambeth', 'Female', 30000),
+(7, 'Valarie', 'Vikings', 'Female', 35000),
+(8, 'John', 'Stanmore', 'Male', 80000);
+```
+
+```
+SELECT * FROM `employees`;
+
++----+-----------+----------+--------+--------+
+| id | firstName | lastName | gender | salary |
++----+-----------+----------+--------+--------+
+|  1 | Ben       | Hoskins  | Male   |  70000 |
+|  2 | Mark      | Hastings | Male   |  60000 |
+|  3 | Steve     | Pound    | Male   |  45000 |
+|  4 | Ben       | Hoskins  | Male   |  70000 |
+|  5 | Philip    | Hastings | Male   |  45000 |
+|  6 | Mary      | Lambeth  | Female |  30000 |
+|  7 | Valarie   | Vikings  | Female |  35000 |
+|  8 | John      | Stanmore | Male   |  80000 |
++----+-----------+----------+--------+--------+
+```
+
+### Using Derived Table + DISTINCT
+```
+DELIMITER //
+
+CREATE PROCEDURE nth_highest_salary_der_tbl(IN N INT)
+BEGIN
+    SELECT salary AS nth_highest_salary FROM (
+        SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT N
+    ) alias_mandatory_on_derived_table
+    ORDER BY salary ASC LIMIT 1;
+END //
+
+DELIMITER ;
+```
+
+```
+CALL nth_highest_salary_der_tbl(4);
+```
+
+```
++--------------------+
+| nth_highest_salary |
++--------------------+
+|              45000 |
++--------------------+
+```
+
+```
+CALL nth_highest_salary_der_tbl(1)
+```
+
+```
++--------------------+
+| nth_highest_salary |
++--------------------+
+|              80000 |
++--------------------+
+```
+
+
+### Using CTE + DISTINCT
+
+DELIMITER //
+CREATE PROCEDURE nth_highest_salary_cte (IN N INT)
+BEGIN
+    WITH top_n_salaries AS (
+        SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT N 
+    ) SELECT salary AS nth_highest_salary FROM top_n_salaries ORDER BY salary ASC LIMIT 1;
+END //
+DELIMITER ;
+
+
+```
+CALL nth_highest_salary_cte(4);
+```
+
+```
++--------------------+
+| nth_highest_salary |
++--------------------+
+|              45000 |
++--------------------+
+```
+
+
+### Using Derived Table + Window Function
+
+```
+DELIMITER //
+CREATE PROCEDURE nth_highest_salary_window_fun(IN N INT)
+BEGIN
+    SELECT salary AS nth_highest_salary FROM (
+        SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+        FROM employees
+    ) t
+    WHERE rnk = N LIMIT 1;
+END //
+DELIMITER ;
+```
+
+```
+CALL nth_highest_salary_window_fun(4);
+```
+
+```
++--------------------+
+| nth_highest_salary |
++--------------------+
+|              45000 |
++--------------------+
+```
+
+## Organizational Hierarchy
+
 ```
 -- 1. Create Database
 CREATE DATABASE stored_procedures_db;
